@@ -15,23 +15,31 @@ function ProductDetailsPage() {
             return;
         }
 
+        const controller = new AbortController();
+
         async function fetchProduct() {
             try {
                 setLoading(true);
                 setError(null);
                 setProduct(null);
 
-                const result = await ProductById(Number(id));
+                const result = await ProductById(Number(id), controller.signal);
 
                 setProduct(result);
             } catch {
-                setError("Failed to load product");
+                if (!controller.signal.aborted) {
+                    setError("Failed to load product");
+                }
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
             }
         }
 
         fetchProduct();
+
+        return () => controller.abort();
     }, [id]);
 
     if (!id) {

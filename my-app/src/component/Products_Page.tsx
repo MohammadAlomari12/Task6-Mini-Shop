@@ -7,7 +7,7 @@ interface ProductsPageProps {
     onAddToCart: (product: IProduct) => void;
 }
 
-function ProductsPage({ products, cartItems, onAddToCart }: ProductsPageProps) {
+function ProductsPage({ products, cartItems, onAddToCart}: ProductsPageProps) {
     return (
         <div className="product-grid">
                 {products.map((product) => {

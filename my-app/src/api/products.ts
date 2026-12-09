@@ -20,8 +20,11 @@ function mapProduct(product: IDummyJsonProduct): IProduct {
   };
 }
 
-async function fetchProductResults(url: string): Promise<IProductResults> {
-  const response = await fetch(url);
+async function fetchProductResults(
+  url: string,
+  signal?: AbortSignal,
+): Promise<IProductResults> {
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error(`Could not load products (${response.status})`);
@@ -31,15 +34,18 @@ async function fetchProductResults(url: string): Promise<IProductResults> {
   return { products: data.products.map(mapProduct), total: data.total };
 }
 
-export function ProductsList(): Promise<IProductResults> {
-  return fetchProductResults("https://dummyjson.com/products?limit=24");
+export function ProductsList(signal?: AbortSignal): Promise<IProductResults> {
+  return fetchProductResults("https://dummyjson.com/products?limit=10000", signal);
 }
 
-export async function ProductById(id: number): Promise<IProduct | null> {
+export async function ProductById(
+  id: number,
+  signal?: AbortSignal,
+): Promise<IProduct | null> {
   if (!Number.isSafeInteger(id) || id < 1) {
     return null;
   }
 
-  const result = await ProductsList();
+  const result = await ProductsList(signal);
   return result.products.find((product) => product.id === id) ?? null;
 }
